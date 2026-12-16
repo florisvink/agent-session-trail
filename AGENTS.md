@@ -11,7 +11,8 @@ The user expects to be **presented with a new, running build after every change 
 3. Deploy: `./scripts/deploy.sh` — release build, installs to `~/Applications/Agent Trail.app`, quits any running copy, relaunches, verifies it runs.
 4. Verify visually for UI changes: `./scripts/screenshot.sh /tmp/agent-trail.png`, then view the image. See "Driving the UI" below.
 5. Update `README.md` (user-facing behavior, shortcuts) and `docs/ARCHITECTURE.md` (code, data quirks, decisions) in the same change.
-6. Tell the user briefly what changed and that the new build is installed and running.
+6. Commit to git (`main`) with a descriptive message, so every deployed build has a matching commit.
+7. Tell the user briefly what changed and that the new build is installed and running.
 
 For larger UI changes, the user prefers to **see a design first**: make a clickable HTML mockup in `design/` (use real data where possible), open it, and get approval before building it in SwiftUI.
 
