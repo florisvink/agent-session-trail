@@ -1,0 +1,331 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<title>Agent Trail — UI mockup</title>
+<style>
+  :root {
+    --bg: #ececec; --win: #fff; --side: #f4f2f7; --line: #e2e2e2; --text: #1d1d1f; --sec: #6e6e73; --ter: #a1a1a6;
+    --accent: #0a66d8; --sel: #f3f3f5; --you: #e8f0fe; --you-line: #c9dcfb;
+    --copilot: #8250df; --claude: #d97757; --hermes: #14a3a3;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; overflow-x: hidden; background: var(--bg); font: 13px/1.45 -apple-system, BlinkMacSystemFont, "SF Pro Text", sans-serif; color: var(--text); padding: 22px; }
+  .window { width: 1280px; height: 780px; margin: 0 auto; background: var(--win); border-radius: 12px; overflow: hidden;
+            box-shadow: 0 20px 60px rgba(0,0,0,.22), 0 0 0 .5px rgba(0,0,0,.25); display: grid; grid-template-columns: 220px 330px 1fr; position: relative; }
+
+  .sidebar { background: var(--side); border-right: 1px solid var(--line); padding: 12px 10px; overflow: auto; }
+  .lights { display: flex; gap: 8px; margin: 2px 4px 18px; }
+  .lights i { width: 12px; height: 12px; border-radius: 50%; display: block; }
+  .sec-title { font-size: 11px; font-weight: 600; color: var(--ter); margin: 14px 8px 4px; }
+  .nav { display: flex; align-items: center; gap: 8px; padding: 4px 8px; border-radius: 6px; cursor: default; }
+  .nav.active { background: rgba(0,0,0,.08); }
+  .nav .n { margin-left: auto; color: var(--sec); font-size: 12px; }
+  .dot { width: 18px; height: 18px; border-radius: 50%; color: #fff; display: inline-grid; place-items: center; font-size: 10px; font-weight: 700; flex: none; }
+  .copilot { background: var(--copilot); } .claude { background: var(--claude); } .hermes { background: var(--hermes); }
+
+  .list { border-right: 1px solid var(--line); display: flex; flex-direction: column; min-height: 0; }
+  .toolbar { height: 52px; display: flex; align-items: center; gap: 8px; padding: 0 12px; border-bottom: 1px solid var(--line); }
+  .search { flex: 1; background: #efeff1; border-radius: 7px; padding: 5px 9px; color: var(--sec); display: flex; gap: 6px; align-items: center; }
+  .search input { border: 0; background: transparent; outline: none; font: inherit; flex: 1; }
+  .icon-btn { width: 28px; height: 28px; border-radius: 6px; display: grid; place-items: center; color: var(--sec); }
+  .sessions { overflow: auto; padding: 6px; }
+  .srow { display: flex; gap: 9px; padding: 7px 8px; border-radius: 7px; }
+  .srow.active { background: var(--accent); color: #fff; }
+  .srow.active .meta { color: rgba(255,255,255,.8); }
+  .srow .t { font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .srow .meta { font-size: 11.5px; color: var(--sec); display: flex; gap: 4px; }
+  .srow .meta .r { margin-left: auto; }
+  .srow > div { min-width: 0; flex: 1; }
+
+  .trail { display: flex; flex-direction: column; min-height: 0; }
+  .thead { padding: 12px 16px 10px; border-bottom: 1px solid var(--line); }
+  .thead h1 { font-size: 16px; margin: 0; display: flex; align-items: center; gap: 8px; }
+  .thead .sub { color: var(--sec); font-size: 12px; margin: 2px 0 10px 28px; }
+  .controls { display: flex; align-items: center; gap: 10px; }
+  .filter { width: 240px; border: 1px solid #d0d0d4; border-radius: 6px; padding: 4px 8px; font: inherit; outline: none; }
+  .filter:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(10,102,216,.2); }
+  .seg { display: inline-flex; background: #e9e9ec; border-radius: 7px; padding: 2px; }
+  .seg button { border: 0; background: transparent; font: inherit; font-size: 12px; padding: 3px 10px; border-radius: 5px; color: var(--text); }
+  .seg button.on { background: #fff; box-shadow: 0 1px 2px rgba(0,0,0,.15); }
+  .stepper { font-size: 12px; color: var(--sec); display: flex; align-items: center; gap: 4px; }
+  .stepper button { width: 20px; height: 20px; border: 1px solid #d0d0d4; background: #fff; border-radius: 5px; font-size: 12px; line-height: 1; }
+  .btn { border: 1px solid #d0d0d4; background: #fff; border-radius: 6px; font: inherit; font-size: 12px; padding: 3px 10px; margin-left: auto; }
+
+  .body { flex: 1; display: flex; min-height: 0; }
+  .turns { flex: 1; overflow: auto; outline: none; }
+  .turn { display: flex; gap: 10px; padding: 9px 14px; border-bottom: 1px solid #f0f0f2; position: relative; cursor: default; }
+  .turn.sel { background: var(--sel); }
+  .turn.sel::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 3px; background: var(--accent); }
+  .gut { width: 40px; flex: none; text-align: right; }
+  .gut .num { font: 11px ui-monospace, Menlo, monospace; color: var(--sec); }
+  .turn.sel .gut .num { color: var(--accent); font-weight: 600; }
+  .gut .time { font-size: 10.5px; color: var(--ter); }
+  .content { flex: 1; min-width: 0; }
+  .who { display: flex; gap: 7px; align-items: flex-start; }
+  .av { width: 18px; height: 18px; border-radius: 50%; flex: none; display: grid; place-items: center; font-size: 9.5px; font-weight: 700; color: #fff; margin-top: 2px; }
+  .av.you { background: var(--accent); width: 22px; height: 12px; border-radius: 6px; margin: 5px 2px 0; }
+  .reply .av { margin: 2px 4px 0; }
+  .bubble { flex: 1; min-width: 0; background: var(--you); border: 1px solid var(--you-line); border-radius: 8px; padding: 4px 9px; }
+  .prompt { font-weight: 600; color: #0b2a55; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
+  .reply { margin-top: 5px; }
+  .reply .rbody { flex: 1; min-width: 0; border-left: 2px solid var(--agent); padding-left: 9px; }
+  .turn { --agent: rgba(217,119,87,.55); }
+  .compact-prompts .prompt { -webkit-line-clamp: 1; }
+  .resp { color: #48484d; display: -webkit-box; -webkit-box-orient: vertical; overflow: hidden; white-space: pre-line; }
+  .tmeta { font-size: 11px; color: var(--ter); margin-top: 3px; }
+  .compact-prompts .turn:not(.open) .reply { display: none; }
+  .compact-prompts .turn:not(.open) { padding-top: 5px; padding-bottom: 5px; }
+  .chev { color: var(--ter); width: 18px; text-align: center; flex: none; user-select: none; cursor: pointer; }
+  .turn.open .prompt { -webkit-line-clamp: unset; display: block; white-space: pre-line; }
+  .turn.open .resp, .turn.open .tmeta-top { display: none; }
+  .full { display: none; white-space: pre-line; color: var(--text); }
+  .turn.open .full { display: block; }
+  .full code, .resp code { font: 12px ui-monospace, Menlo, monospace; background: #eef0f3; padding: 1px 4px; border-radius: 4px; }
+  .full hr { border: 0; border-top: 1px dashed #ddd; margin: 8px 0; }
+  .hidden { display: none !important; }
+  mark { background: #ffe58a; border-radius: 2px; }
+
+  .ruler { width: 18px; flex: none; border-left: 1px solid var(--line); position: relative; background: #fbfbfc; cursor: pointer; }
+  .tick { position: absolute; left: 4px; right: 4px; height: 2px; background: #c7c7cc; border-radius: 1px; }
+  .tick.long { background: #8e8e93; }
+  .tick.sel { background: var(--accent); height: 4px; left: 2px; right: 2px; }
+  .tick.hit { background: #f5b400; }
+  .viewport { position: absolute; left: 1px; right: 1px; border: 1.5px solid rgba(10,102,216,.35); border-radius: 3px; pointer-events: none; }
+  .tip { position: absolute; right: 26px; width: 340px; background: rgba(30,30,32,.94); color: #fff; padding: 7px 10px; border-radius: 7px; font-size: 12px;
+         pointer-events: none; z-index: 5; box-shadow: 0 6px 20px rgba(0,0,0,.25); }
+  .tip b { color: #9cc3ff; font-weight: 600; margin-right: 4px; }
+  .footer { border-top: 1px solid var(--line); padding: 6px 14px; font-size: 11px; color: var(--sec); display: flex; gap: 14px; }
+  kbd { font: 10.5px ui-monospace, Menlo, monospace; background: #f1f1f3; border: 1px solid #d8d8dc; border-bottom-width: 2px; border-radius: 4px; padding: 0 4px; color: var(--text); }
+
+  .ann { position: absolute; width: 22px; height: 22px; border-radius: 50%; background: #ff3b30; color: #fff; font-weight: 700; font-size: 12px;
+         display: grid; place-items: center; z-index: 10; box-shadow: 0 2px 6px rgba(0,0,0,.3); pointer-events: none; }
+  .no-ann .ann { display: none; }
+  .legend { width: 1280px; margin: 18px auto 0; background: #fff; border-radius: 10px; padding: 14px 18px; box-shadow: 0 2px 10px rgba(0,0,0,.08); }
+  .legend h2 { font-size: 14px; margin: 0 0 8px; display: flex; align-items: center; }
+  .legend h2 label { margin-left: auto; font-weight: 400; font-size: 12px; color: var(--sec); }
+  .legend ol { margin: 0; padding-left: 20px; columns: 2; column-gap: 36px; }
+  .legend li { margin-bottom: 6px; break-inside: avoid; }
+</style>
+</head>
+<body>
+<div id="stage">
+<div class="window" id="win">
+  <div class="ann" style="left:196px;top:48px">1</div>
+  <div class="ann" style="left:520px;top:14px">2</div>
+  <div class="ann" style="left:520px;top:112px">3</div>
+  <div class="ann" style="left:832px;top:62px">4</div>
+  <div class="ann" style="left:1062px;top:62px">5</div>
+  <div class="ann" style="left:566px;top:150px">6</div>
+  <div class="ann" style="left:1242px;top:116px">7</div>
+  <div class="ann" style="left:566px;top:748px">8</div>
+
+  <aside class="sidebar">
+    <div class="lights"><i style="background:#ff5f57"></i><i style="background:#febc2e"></i><i style="background:#28c840"></i></div>
+    <div class="sec-title">Agents</div>
+    <div class="nav active">🗂 All agents <span class="n">214</span></div>
+    <div class="nav"><span class="dot copilot">&lt;/&gt;</span> GitHub Copilot <span class="n">34</span></div>
+    <div class="nav"><span class="dot claude">✳</span> Claude Code <span class="n">137</span></div>
+    <div class="nav"><span class="dot hermes">ϟ</span> Hermes <span class="n">43</span></div>
+    <div class="sec-title">Projects</div>
+    <div class="nav">📁 ambitube <span class="n">61</span></div>
+    <div class="nav">📁 lepotato <span class="n">38</span></div>
+    <div class="nav">📁 photoslob <span class="n">22</span></div>
+    <div class="nav">📁 agent-session-trail <span class="n">1</span></div>
+    <div class="nav">📁 florisvink <span class="n">17</span></div>
+  </aside>
+
+  <section class="list">
+    <div class="toolbar">
+      <div class="search">🔍 <input placeholder="Search all chats"></div>
+      <div class="icon-btn" title="Refresh (⌘R)">↻</div>
+    </div>
+    <div class="sessions" id="sessions"></div>
+  </section>
+
+  <section class="trail">
+    <div class="thead">
+      <h1><span class="dot claude">✳</span> Minimal kernel board testing</h1>
+      <div class="sub">lepotato · Claude Code · 42 prompts · 7 dec 08:25 → 9 dec 17:02</div>
+      <div class="controls">
+        <input class="filter" id="filter" placeholder="Filter this chat  ( / )">
+        <div class="seg"><button id="mPrompts">Prompts only</button><button id="mPreview" class="on">With previews</button></div>
+        <div class="stepper" id="stepper"><button id="minus">−</button><span id="lines">3 lines</span><button id="plus">+</button></div>
+        <button class="btn" id="expandAll">Expand all</button>
+      </div>
+    </div>
+    <div class="body">
+      <div class="turns" id="turns" tabindex="0"></div>
+      <div class="ruler" id="ruler"></div>
+    </div>
+    <div class="footer">
+      <span><kbd>↑</kbd><kbd>↓</kbd> / <kbd>j</kbd><kbd>k</kbd> previous/next prompt</span>
+      <span><kbd>space</kbd> expand</span>
+      <span><kbd>1</kbd><kbd>2</kbd> mode</span>
+      <span><kbd>g</kbd><kbd>G</kbd> first/last</span>
+      <span><kbd>/</kbd> filter</span>
+      <span>hover the ruler to peek, click to jump</span>
+    </div>
+  </section>
+</div>
+
+<div class="legend">
+  <h2>Wat zie je? (klik in het venster en probeer het toetsenbord) <label><input type="checkbox" id="annToggle" checked> show numbers</label></h2>
+  <ol>
+    <li><b>Sidebar:</b> filter by agent or by project (from the chat's working folder).</li>
+    <li><b>Global search</b> across all chats: titles, prompts <i>and</i> responses. Matches show as "3 matches" in the list.</li>
+    <li><b>Session list:</b> newest first, with agent color, project, number of prompts and last activity.</li>
+    <li><b>Filter this chat:</b> show only the turns containing the term (try "dtb").</li>
+    <li><b>Mode:</b> <i>Prompts only</i> = one line per prompt (table of contents); <i>With previews</i> = prompt on 2 lines + response on N lines (adjustable 1–12).</li>
+    <li><b>Turn:</b> number + time; <b>your input</b> in a light-blue block with a blue marker, the <b>agent's answer</b> beneath it with the agent icon and a line in the agent's color. Shows the <i>final</i> answer from the agent (not the intermediate "let me check…" lines), plus how many tool calls happened.</li>
+    <li><b>Ruler / minimap:</b> one tick per prompt across the whole chat. Hover = peek at the prompt, click = jump. Darker ticks = long responses; yellow = filter hit.</li>
+    <li><b>Keyboard-first:</b> jump from prompt to prompt without scrolling; <kbd>space</kbd> expands the full response (markdown, selectable text).</li>
+  </ol>
+</div>
+</div>
+
+<script>
+const sessions = [
+  ["claude","Minimal kernel board testing","lepotato",42,"2 hours ago"],
+  ["copilot","Agent chat viewer","agent-session-trail",3,"just now"],
+  ["hermes","Qwen 35B A3B model naming explained","florisvink",9,"5 days ago"],
+  ["claude","Worker token refresh","ambitube",27,"yesterday"],
+  ["copilot","Broken image detection","photoslob",25,"2 months ago"],
+  ["claude","Fades toggle in player","ambitube",14,"3 days ago"],
+  ["hermes","[whatsapp] Weekend plans summary","florisvink",6,"last week"],
+  ["claude","Compress raw archive","ambitube",19,"last week"],
+  ["copilot","Thumbnail cache rework","photoslob",11,"3 weeks ago"],
+  ["hermes","Overview of lepotato repository","florisvink",28,"6 days ago"],
+  ["claude","U-Boot serial console","lepotato",33,"2 weeks ago"],
+];
+const glyph = {copilot:"&lt;/&gt;", claude:"✳", hermes:"ϟ"};
+document.getElementById("sessions").innerHTML = sessions.map((s,i)=>`
+  <div class="srow ${i===0?"active":""}"><span class="dot ${s[0]}">${glyph[s[0]]}</span><div>
+    <div class="t">${s[1]}</div>
+    <div class="meta"><span>${s[2]}</span>·<span>${s[3]} prompts</span><span class="r">${s[4]}</span></div></div></div>`).join("");
+
+const T = [
+ ["Read HANDOVER.md and README.md, then continue with the next step: testing the minimal kernel on the board.","The image is confirmed to carry the minimal kernel (an 8.0 MB `Image` on BOOT). Next I'm pulling the round-1 boot log from potato-serial.log so I have a baseline, then I'll need you for the card.\nPlan: 1) flash card 2) attach serial 3) power-cycle and capture.",14],
+ ["Card is in","Flashed `lepotato-min.img` to /dev/disk4 (2.1 GB, verified checksum). You can move the card to the board now and plug in the USB-serial adapter on GPIO 8/10.",6],
+ ["ok it is plugged in, power on now?","Yes — power it on. I'm tailing the serial port at 115200 baud and will stop the capture once we see either a login prompt or a panic.",3],
+ ["it stops after 'Starting kernel ...' nothing else","Classic symptom: the kernel boots but has no working console. In round 1 we had `console=ttyAML0,115200` in bootargs; the minimal config dropped `CONFIG_SERIAL_MESON_CONSOLE`.\nFix: re-enable it and rebuild (≈4 min).",9],
+ ["Yes, fix it","Re-enabled SERIAL_MESON + SERIAL_MESON_CONSOLE, rebuilt the Image (7.9 MB) and copied it to BOOT. Ready for the next power-cycle.",11],
+ ["card is back in, power cycling","Got output this time! The kernel gets to `Run /init as init process` and then panics: `VFS: Unable to mount root fs on unknown-block(179,2)`.\nMMC driver is missing from the minimal config.",7],
+ ["why would mmc be missing, we had it in the defconfig?","The minimal defconfig was derived with `make localmodconfig` on the build host, which only keeps drivers *loaded on the host*. The host has no Meson MMC controller, so `MMC_MESON_GX` was dropped.\nI'll add a small fragment `board.config` that forces the board-specific drivers.",2],
+ ["sounds good, do that and also check the dtb","Added `board.config` (MMC_MESON_GX, PWRSEQ_EMMC, REGULATOR_GPIO). The dtb was also wrong: we used `meson-gxl-s905x-p212.dtb` instead of `meson-gxl-s905x-libretech-cc.dtb`. Fixed both, rebuilding.",18],
+ ["Card is in","Image + correct dtb written. Power-cycle whenever you're ready.",4],
+ ["booting… it reaches a shell!!","🎉 Root fs mounted, busybox shell on ttyAML0. Boot time from U-Boot hand-off to shell: 3.4 s (was 11.8 s with the full kernel).\nNext candidates: network (stmmac) and USB host.",5],
+ ["can you explain what the 3.4s is made up of?","Breakdown from `initcall_debug`:\n• 1.1 s  mmc probe + card init\n• 0.8 s  random: crng init (no hwrng)\n• 0.6 s  meson-gx-pinctrl\n• 0.9 s  everything else\nThe crng wait is easy to kill with `random.trust_cpu=on`.",3],
+ ["please commit the working config first","Committed `kernel: minimal config boots to shell on Le Potato` (board.config, defconfig, dtb switch, docs).",2],
+ ["now network please","Enabled STMMAC_ETH, DWMAC_MESON, MESON_GXL_PHY and the realtek PHY driver as fallback. Rebuilt. Also added `ip=dhcp` to bootargs so we can see whether DHCP works without userspace.",13],
+ ["card is in, power cycling","eth0 comes up but DHCP times out. Link is 100 Mb/full. Looks like the internal PHY needs the mdio mux driver which we don't have.",6],
+ ["Yes, fix it","The GXL needs MDIO_BUS_MUX_GPIO + the internal mux in the dts. Both enabled now, rebuilding.",15],
+ ["card is back in","DHCP lease 192.168.1.43 in 1.9 s. SSH not available (no dropbear in initramfs yet). Shall I add dropbear?",4],
+ ["Not now. What's the image size now?","Image: 9.2 MB (+1.3 MB for networking). Full distro kernel is 27 MB, so we're at 34%.",1],
+ ["please commit","Committed `kernel: networking on minimal config`.",2],
+ ["I want to start on USB host, the camera needs it","USB on GXL: DWC3 + the meson-gxl-usb2/3 PHYs and the glue driver. The camera is UVC, so also USB_VIDEO_CLASS + V4L2 core. That adds ~2 MB. Want me to go ahead?",3],
+ ["Yes, build it","Enabled DWC3 (host only), PHY_MESON_GXL_USB2/3, MEDIA_SUPPORT, USB_VIDEO_CLASS. Rebuilt: 11.3 MB.",16],
+ ["Card is in","Written. Power-cycle and plug the camera into the top USB port.",2],
+ ["it playing now","`lsusb` shows the camera (046d:0825), `/dev/video0` exists and `v4l2-ctl --list-formats` returns YUYV + MJPG. Nice — USB host + UVC working.",8],
+ ["can you render a frame to check?","Grabbed one MJPG frame via `v4l2-ctl --stream-mmap --stream-count=1` and copied it over serial (base64, slow but works). Saved as frames/first.jpg — 640×480, looks correct.",12],
+ ["please commit","Committed `kernel: USB host + UVC camera`.",2],
+ ["Now let's update HANDOVER.md with the state so far","Updated HANDOVER.md: boot timeline, config fragments, known issues (crng wait, no dropbear), next steps (dropbear, watchdog, overlayfs root).",4],
+ ["Queue them","Queued: 1) dropbear in initramfs 2) meson watchdog 3) overlayfs root with tmpfs upper. Starting with dropbear.",3],
+];
+const extra = ["please commit","card is in","Yes, fix it","what's the boot time now?","can you explain the watchdog timeout value?","build it","card is back in, power cycling","update the README with the flashing steps","why is the dtb 40KB bigger?","ok, last one for today: overlayfs root"];
+while (T.length < 42) { const p = extra[T.length % extra.length]; T.push([p, p.startsWith("please commit") ? "Committed." : "Done — details in the expanded view. Image size unchanged; boot reaches the shell in 2.6 s after enabling `random.trust_cpu=on`.\nNext: verify the watchdog actually resets the board.", (T.length*7)%17]); }
+
+let mode = "preview", lines = 3, sel = 0, open = new Set([3]);
+const turnsEl = document.getElementById("turns"), rulerEl = document.getElementById("ruler");
+const esc = s => s.replace(/&/g,"&amp;").replace(/</g,"&lt;");
+const md = s => esc(s).replace(/`([^`]+)`/g,"<code>$1</code>").replace(/\*([^*]+)\*/g,"<i>$1</i>");
+function time(i){ const mm = (8*60 + 25 + i*37) % (24*60); return `${String(Math.floor(mm/60)).padStart(2,"0")}:${String(mm%60).padStart(2,"0")}`; }
+
+function render(){
+  const q = document.getElementById("filter").value.trim().toLowerCase();
+  const re = q ? new RegExp(q.replace(/[.*+?^${}()|[\]\\]/g,"\\$&"),"gi") : null;
+  const hl = s => re ? md(s).replace(re, m=>`<mark>${m}</mark>`) : md(s);
+  turnsEl.className = "turns" + (mode==="prompts" ? " compact-prompts" : "");
+  turnsEl.innerHTML = T.map(([p,r,tools],i)=>{
+    const hit = !q || p.toLowerCase().includes(q) || r.toLowerCase().includes(q);
+    return `<div class="turn ${i===sel?"sel":""} ${open.has(i)?"open":""} ${hit?"":"hidden"}" data-i="${i}">
+      <div class="gut"><div class="num">${i+1}</div><div class="time">${time(i)}</div></div>
+      <div class="content">
+        <div class="who"><span class="av you" title="Jij"></span><div class="bubble"><div class="prompt">${hl(p)}</div></div></div>
+        <div class="who reply"><span class="av claude" title="Claude Code">✳</span><div class="rbody">
+          <div class="resp" style="-webkit-line-clamp:${lines}">${r ? hl(r) : "<i>(no text response)</i>"}</div>
+          <div class="full">${tools>4?`<span style="color:#999">Let me check the current state first…</span><hr>`:""}${hl(r)}</div>
+          <div class="tmeta">${tools ? `⚙︎ ${tools} tool calls · ${1+Math.floor(tools/3)} messages` : ""}</div>
+        </div></div>
+      </div>
+      <div class="chev">${open.has(i)?"⌃":"⌄"}</div></div>`;
+  }).join("");
+  rulerEl.innerHTML = T.map(([p,r],i)=>{
+    const hit = q && (p.toLowerCase().includes(q) || r.toLowerCase().includes(q));
+    return `<div class="tick ${i===sel?"sel":""} ${r.length>220?"long":""} ${hit?"hit":""}" style="top:${(i+.5)/T.length*100}%"></div>`;
+  }).join("") + `<div class="viewport" id="vp"></div>`;
+  document.getElementById("lines").textContent = `${lines} lines`;
+  document.getElementById("stepper").style.visibility = mode==="prompts" ? "hidden" : "visible";
+  document.getElementById("mPrompts").classList.toggle("on", mode==="prompts");
+  document.getElementById("mPreview").classList.toggle("on", mode==="preview");
+  document.getElementById("expandAll").textContent = open.size===T.length ? "Collapse all" : "Expand all";
+  updateViewport();
+}
+function updateViewport(){
+  const vp = document.getElementById("vp"); if (!vp) return;
+  const h = turnsEl.scrollHeight;
+  vp.style.top = (turnsEl.scrollTop / h * 100)+"%"; vp.style.height = Math.max(turnsEl.clientHeight / h * 100, 2)+"%";
+}
+function visible(){ return [...turnsEl.querySelectorAll(".turn:not(.hidden)")].map(e=>+e.dataset.i); }
+function go(i, block="nearest"){ if (i===undefined) return; sel = i; render(); turnsEl.querySelector(`[data-i="${i}"]`)?.scrollIntoView({block}); updateViewport(); }
+function toggle(i){ open.has(i)?open.delete(i):open.add(i); }
+
+turnsEl.addEventListener("scroll", updateViewport);
+turnsEl.addEventListener("click", e=>{
+  const t = e.target.closest(".turn"); if (!t) return; const i = +t.dataset.i;
+  if (e.target.closest(".chev") || e.detail===2) toggle(i);
+  sel = i; render(); turnsEl.focus({preventScroll: true});
+});
+document.addEventListener("keydown", e=>{
+  const f = document.getElementById("filter");
+  if (document.activeElement===f) { if (e.key==="Escape"||e.key==="Enter"){ if(e.key==="Escape") f.value=""; render(); turnsEl.focus(); } return; }
+  if (document.activeElement?.tagName==="INPUT") return;
+  const v = visible(), idx = v.indexOf(sel), k = e.key;
+  if (k==="ArrowDown"||k==="j") go(v[Math.min(v.length-1, idx+1)]);
+  else if (k==="ArrowUp"||k==="k") go(v[Math.max(0, idx-1)]);
+  else if (k===" "||k==="Enter") { toggle(sel); go(sel, "start"); }
+  else if (k==="g") go(v[0]); else if (k==="G") go(v[v.length-1]);
+  else if (k==="1") { mode="prompts"; render(); } else if (k==="2") { mode="preview"; render(); }
+  else if (k==="e") { open = open.size===T.length ? new Set() : new Set(T.map((_,i)=>i)); render(); }
+  else if (k==="/") f.focus();
+  else return;
+  e.preventDefault();
+});
+document.getElementById("filter").addEventListener("input", render);
+document.getElementById("mPrompts").onclick = ()=>{ mode="prompts"; render(); };
+document.getElementById("mPreview").onclick = ()=>{ mode="preview"; render(); };
+document.getElementById("minus").onclick = ()=>{ lines=Math.max(1,lines-1); render(); };
+document.getElementById("plus").onclick = ()=>{ lines=Math.min(12,lines+1); render(); };
+document.getElementById("expandAll").onclick = ()=>{ open = open.size===T.length ? new Set() : new Set(T.map((_,i)=>i)); render(); };
+document.getElementById("annToggle").onchange = e=> document.body.classList.toggle("no-ann", !e.target.checked);
+
+let tip;
+const idxAt = e => { const r = rulerEl.getBoundingClientRect(); return Math.min(T.length-1, Math.max(0, Math.floor((e.clientY-r.top)/r.height*T.length))); };
+rulerEl.addEventListener("mousemove", e=>{
+  const r = rulerEl.getBoundingClientRect(), i = idxAt(e);
+  if (!tip || !tip.isConnected) { tip = document.createElement("div"); tip.className="tip"; rulerEl.appendChild(tip); }
+  tip.style.top = Math.min(r.height-40, Math.max(0, e.clientY-r.top-14))+"px";
+  tip.innerHTML = `<b>#${i+1}</b>${esc(T[i][0]).slice(0,140)}`;
+});
+rulerEl.addEventListener("mouseleave", ()=>{ tip?.remove(); tip=null; });
+rulerEl.addEventListener("click", e=> go(idxAt(e), "center"));
+function fit(){
+  const st = document.getElementById("stage"), k = Math.min(1, (document.documentElement.clientWidth - 16) / 1340);
+  st.style.transformOrigin = "top left"; st.style.transform = k < 1 ? `scale(${k})` : "";
+  document.body.style.height = k < 1 ? (st.offsetHeight * k + 50) + "px" : "";
+}
+addEventListener("resize", fit); fit();
+render(); turnsEl.focus({preventScroll: true});
+</script>
+</body>
+</html>
