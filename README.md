@@ -12,6 +12,8 @@ A native macOS app that shows the chats of all your coding agents in one window,
 
 **Projects** are the chat's repo folder for Copilot and Claude (worktrees are grouped under their repo) and the profile for Hermes. Projects with the same name merge across agents (case-insensitive), so a Hermes `cloud-sync` profile and a `~/Documents/cloud-sync` repo form one project.
 
+**Source**: each Claude and Copilot chat shows a small tag for where it was started: Claude Code **Desktop** or **CLI**, Copilot **App** or **CLI**. When an agent has chats from more than one source, the sidebar lists them under the agent as filters.
+
 Files are never modified. Parsed sessions are cached by file modification time, so refreshing (⌘R, or switching back to the app) only re-reads changed chats.
 
 ## Build & deploy
@@ -50,7 +52,7 @@ The ruler on the right has one tick per prompt: hover to peek at a prompt, click
 
 - [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md): code map, data flow, each agent's storage format and parsing quirks, UI design decisions, performance notes, how to add another agent.
 - [`AGENTS.md`](AGENTS.md) (also loaded via `CLAUDE.md`): the workflow coding agents must follow in this repo, including always deploying and presenting a new build.
-- `design/`: the approved UI mockup (`mockup.html`), the Hermes-projects preview (`hermes-projects.html`) and the app icon concepts (`app-icon.html`).
+- `design/`: the approved UI mockup (`mockup.html`), the Hermes-projects preview (`hermes-projects.html`), the Desktop/CLI source tags (`claude-source.html`) and the app icon concepts (`app-icon.html`).
 
 The app icon's master artwork is `Resources/AppIcon.svg`; `scripts/build-app.sh` renders it to `AppIcon.icns` on every build.
 

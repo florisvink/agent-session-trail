@@ -32,6 +32,7 @@ design/
   mockup.html                     Approved UI mockup (clickable)
   hermes-projects.html            Preview used to decide how Hermes profiles become projects
   app-icon.html                   The four app icon concepts (user chose #2, "one pane of glass")
+  claude-source.html              Mockup of the Desktop/CLI source tags and sidebar filters
 ```
 
 Bundle id: `com.florisvink.agenttrail`. `CFBundleVersion` = git commit count; Info.plist key `AgentTrailCommit` = short hash (`+dirty` if built with uncommitted changes), so a running build can be traced to a commit. Preferences (`UserDefaults`): `promptsOnly`, `previewLines`, `lastSessionID`.
@@ -57,7 +58,8 @@ Bundle id: `com.florisvink.agenttrail`. `CFBundleVersion` = git commit count; In
 
 ### GitHub Copilot — `~/.copilot/session-state/<id>/`
 
-- `workspace.yaml`: flat `key: value` (`name` = title, `cwd`, `created_at`, `updated_at`). Parsed by hand; no YAML lib.
+- `workspace.yaml`: flat `key: value` (`name` = title, `cwd`, `created_at`, `updated_at`, `client_name`). Parsed by hand; no YAML lib.
+- `client_name` names the host that ran the Copilot runtime → `Session.source`: `github/autopilot` = the GitHub Copilot app (**App**); empty/missing or containing `cli` = **CLI**; `vscode` = **VS Code**; anything else is shown as-is. As of Dec 2026 all local sessions are `github/autopilot`; the exact value the standalone CLI writes is unverified (no CLI sessions on this machine).
 - `events.jsonl`: one event per line, each starting with `{"type":"…"`, so the type can be matched as a byte prefix before decoding JSON. Used: `user.message` (`data.content`), `assistant.message` (`data.content`, `data.toolRequests`), `session.start` (`data.context.cwd`, fallback).
 - `assistant.message` with `data.parentToolCallId` is **sub-agent output** → skipped.
 - Many session dirs have no `events.jsonl` (empty/aborted sessions) → skipped. Files can be 20+ MB (base64 binary assets), hence the prefix filter.
@@ -73,6 +75,7 @@ Bundle id: `com.florisvink.agenttrail`. `CFBundleVersion` = git commit count; In
   - rewrites `<command-name>/x</command-name><command-args>…` → `/x …`, `<bash-input>cmd</bash-input>` → `$ cmd`; removes `<pasted_content>` tags;
   - for lines without `origin`, anything still starting with `<` is treated as injected.
 - `cwd` comes from user lines; worktree sessions have `cwd` inside `.claude/worktrees/`.
+- `entrypoint` (on user/assistant lines) says where the chat was started → `Session.source`: `claude-desktop` = **Desktop** (Claude Code inside the Claude desktop app), `cli` = **CLI**, `claude-vscode` = VS Code, `sdk-*` = SDK. The first value wins; transcripts without the field predate it and are CLI.
 
 ### Hermes — `~/.hermes/state.db` + `~/.hermes/profiles/<profile>/state.db`
 
@@ -90,6 +93,7 @@ Bundle id: `com.florisvink.agenttrail`. `CFBundleVersion` = git commit count; In
 ## UI design decisions (agreed with the user)
 
 - Three columns: sidebar (agents with counts; projects with agent logos and counts) → session list (search on top, newest first) → trail.
+- Source of a chat (Claude: Desktop/CLI, Copilot: App/CLI): a small tag on every session row and in the chat header (`SourceTag`; CLI tinted in the agent color, others gray), plus sub-filters under an agent in the sidebar (`SidebarItem.source`) — only when that agent has chats from more than one source. Approved in `design/claude-source.html`.
 - Trail row: number + time gutter; **your prompt** in a light-blue rounded block with a small blue capsule marker (no "JIJ"/"You" text — user asked to remove it); the **agent's reply** below with the agent's logo and a thin line in the agent's color. Selected turn: light gray background + accent bar.
 - Modes: *Prompts only* (one line per prompt — a table of contents) and *With previews* (prompt ≤ 2 lines + response N lines, adjustable 1–12). Click a selected row or press space to expand.
 - Ruler/minimap on the right: one tick per prompt, hover peeks the prompt, click/drag jumps; yellow = filter hit, darker = long response; outline = visible range. The tooltip is drawn as an overlay on the trail container (inside the ruler it was hidden behind the AppKit-backed ScrollView).

@@ -58,8 +58,19 @@ enum CopilotSource {
             updated: last ?? DateParse.iso(meta["updated_at"]) ?? .distantPast,
             turns: turns
         )
+        s.source = sourceLabel(meta["client_name"])
         s.finalize()
         return s
+    }
+
+    /// `client_name` in workspace.yaml is set by the app hosting the Copilot runtime; the plain CLI leaves it
+    /// empty or names itself.
+    static func sourceLabel(_ client: String?) -> String {
+        let c = (client ?? "").lowercased()
+        if c.isEmpty || c.contains("cli") { return Session.cliSource }
+        if c == "github/autopilot" { return "App" }
+        if c.contains("vscode") || c.contains("vs-code") { return "VS Code" }
+        return client!
     }
 
     /// workspace.yaml is flat `key: value`; a full YAML parser isn't needed.

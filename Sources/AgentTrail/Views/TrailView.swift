@@ -105,12 +105,19 @@ struct TrailView: View {
                     .font(.title3.weight(.semibold))
                     .lineLimit(1)
             }
-            Text(subtitle)
-                .font(.caption)
-                .foregroundStyle(.secondary)
-                .lineLimit(1)
-                .padding(.leading, 28)
-                .help(session.cwd)
+            HStack(spacing: 4) {
+                Text(subtitle)
+                    .lineLimit(1)
+                if let source = session.source {
+                    SourceTag(source: source, agent: session.agent)
+                }
+                Text(dateRange)
+                    .lineLimit(1)
+            }
+            .font(.caption)
+            .foregroundStyle(.secondary)
+            .padding(.leading, 28)
+            .help(session.cwd)
             HStack(spacing: 10) {
                 TextField("Filter this chat  ( / )", text: $filter)
                     .textFieldStyle(.roundedBorder)
@@ -146,9 +153,12 @@ struct TrailView: View {
     }
 
     private var subtitle: String {
+        "\(session.project) · \(session.agent.displayName)"
+    }
+
+    private var dateRange: String {
         let f = Date.FormatStyle().day().month(.abbreviated).hour().minute()
-        return "\(session.project) · \(session.agent.displayName) · \(session.turns.count) prompts · "
-            + "\(session.created.formatted(f)) → \(session.updated.formatted(f))"
+        return "· \(session.turns.count) prompts · \(session.created.formatted(f)) → \(session.updated.formatted(f))"
     }
 
     private var footer: some View {

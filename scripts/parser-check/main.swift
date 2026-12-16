@@ -12,6 +12,10 @@ for agent in Agent.allCases {
     let s = sessions.filter { $0.agent == agent }
     let turns = s.reduce(0) { $0 + $1.turns.count }
     print("  \(agent.shortName.padding(toLength: 8, withPad: " ", startingAt: 0)) \(s.count) sessions, \(turns) turns")
+    let bySource = Dictionary(grouping: s.compactMap(\.source), by: { $0 }).mapValues(\.count)
+    if !bySource.isEmpty {
+        print("           from " + bySource.sorted { $0.value > $1.value }.map { "\($0.key) \($0.value)" }.joined(separator: ", "))
+    }
 }
 
 print("\nProjects:")

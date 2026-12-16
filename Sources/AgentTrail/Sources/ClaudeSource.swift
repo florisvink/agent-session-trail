@@ -22,12 +22,14 @@ enum ClaudeSource {
         var customTitle = ""
         var aiTitle = ""
         var cwd = ""
+        var entrypoint: String?
         var first: Date?
         var last: Date?
 
         JSONL.forEachLine(url) { line in
             guard markers.contains(where: { JSONL.contains(line, $0) }),
                   let obj = JSONL.object(line) else { return }
+            if entrypoint == nil, let e = obj["entrypoint"] as? String, !e.isEmpty { entrypoint = e }
             switch obj["type"] as? String {
             case "custom-title":
                 if let t = obj["customTitle"] as? String, !t.isEmpty { customTitle = t }
@@ -71,8 +73,21 @@ enum ClaudeSource {
             updated: last ?? mtime ?? .distantPast,
             turns: turns
         )
+        s.source = sourceLabel(entrypoint)
         s.finalize()
         return s
+    }
+
+    /// The first `entrypoint` in the transcript says where the chat was started. Transcripts from
+    /// before the field existed can only come from the CLI.
+    static func sourceLabel(_ entrypoint: String?) -> String {
+        switch entrypoint {
+        case nil, "cli": Session.cliSource
+        case "claude-desktop": "Desktop"
+        case "claude-vscode": "VS Code"
+        case let e? where e.hasPrefix("sdk"): "SDK"
+        case let e?: e
+        }
     }
 
     private static func userPrompt(_ obj: [String: Any]) -> String? {

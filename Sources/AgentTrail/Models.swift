@@ -69,6 +69,10 @@ struct Session: Identifiable, Sendable {
     var searchBlob: String = ""
     /// Hermes profile name; for Hermes the profile, not the folder, is the meaningful project.
     var profile: String? = nil
+    /// Which client started the chat, e.g. "CLI", "Desktop" (Claude) or "App" (Copilot). Nil for Hermes.
+    var source: String? = nil
+
+    static let cliSource = "CLI"
 
     /// The Hermes profile, or the repo for coding agents. Worktree checkouts (Claude `.claude/worktrees/x`,
     /// Copilot `copilot-worktrees/<repo>/x`) are grouped under their repo.

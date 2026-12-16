@@ -7,6 +7,7 @@ enum Pane: Hashable {
 enum SidebarItem: Hashable {
     case all
     case agent(Agent)
+    case source(Agent, String)
     case project(String)
 }
 
@@ -24,6 +25,7 @@ struct ContentView: View {
     private var scoped: [Session] {
         switch sidebar {
         case .agent(let a): store.sessions.filter { $0.agent == a }
+        case .source(let a, let src): store.sessions.filter { $0.agent == a && $0.source == src }
         case .project(let key): store.sessions.filter { $0.projectKey == key }
         default: store.sessions
         }
@@ -48,6 +50,14 @@ struct ContentView: View {
             .sorted { $0.count == $1.count ? $0.name < $1.name : $0.count > $1.count }
     }
 
+    /// Clients an agent's chats came from, most chats first; only worth a filter when there is more than one.
+    private func sources(of agent: Agent) -> [(name: String, count: Int)] {
+        let counts = Dictionary(grouping: store.sessions.filter { $0.agent == agent }.compactMap(\.source), by: { $0 })
+            .mapValues(\.count)
+        guard counts.count > 1 else { return [] }
+        return counts.map { ($0.key, $0.value) }.sorted { $0.count == $1.count ? $0.name < $1.name : $0.count > $1.count }
+    }
+
     var body: some View {
         NavigationSplitView {
             List(selection: $sidebar) {
@@ -63,6 +73,17 @@ struct ContentView: View {
                         }
                         .badge(store.sessions.filter { $0.agent == agent }.count)
                         .tag(SidebarItem.agent(agent))
+                        ForEach(sources(of: agent), id: \.name) { src in
+                            Label {
+                                Text(src.name)
+                            } icon: {
+                                Image(systemName: src.name == Session.cliSource ? "terminal" : "macwindow")
+                                    .foregroundStyle(.secondary)
+                            }
+                            .padding(.leading, 18)
+                            .badge(src.count)
+                            .tag(SidebarItem.source(agent, src.name))
+                        }
                     }
                 }
                 Section("Projects") {
@@ -198,6 +219,9 @@ struct SessionRow: View {
                     Text(session.project).lineLimit(1)
                     Text("·")
                     Text("\(session.turns.count) prompts")
+                    if let source = session.source {
+                        SourceTag(source: source, agent: session.agent)
+                    }
                     if matchCount > 0 {
                         Text("· \(matchCount) match\(matchCount == 1 ? "" : "es")")
                             .foregroundStyle(Color.accentColor)
@@ -211,5 +235,22 @@ struct SessionRow: View {
             }
         }
         .padding(.vertical, 2)
+    }
+}
+
+/// Small pill naming the client a chat came from. CLI is tinted in the agent's color so it stands out.
+struct SourceTag: View {
+    let source: String
+    let agent: Agent
+
+    var body: some View {
+        let isCLI = source == Session.cliSource
+        Text(source)
+            .font(.system(size: 9.5, weight: .semibold))
+            .padding(.horizontal, 4)
+            .padding(.vertical, 1)
+            .foregroundStyle(isCLI ? agent.color : Color.secondary)
+            .background(RoundedRectangle(cornerRadius: 3).fill(isCLI ? agent.color.opacity(0.16) : Color.primary.opacity(0.07)))
+            .fixedSize()
     }
 }
