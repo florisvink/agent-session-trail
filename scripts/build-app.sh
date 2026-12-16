@@ -13,6 +13,12 @@ rm -rf "$BUNDLE"
 mkdir -p "$BUNDLE/Contents/MacOS" "$BUNDLE/Contents/Resources"
 cp "$BIN" "$BUNDLE/Contents/MacOS/AgentTrail"
 cp Resources/logos/*.svg "$BUNDLE/Contents/Resources/"
+./scripts/make-icon.sh "$BUNDLE/Contents/Resources/AppIcon.icns" >/dev/null
+
+# Build number = commit count, so each deployed build maps to a commit.
+BUILD_NUMBER=$(git rev-list --count HEAD 2>/dev/null || echo 1)
+COMMIT=$(git rev-parse --short HEAD 2>/dev/null || echo unknown)
+[[ -n "$(git status --porcelain 2>/dev/null)" ]] && COMMIT="${COMMIT}+dirty"
 
 cat > "$BUNDLE/Contents/Info.plist" <<PLIST
 <?xml version="1.0" encoding="UTF-8"?>
@@ -25,7 +31,9 @@ cat > "$BUNDLE/Contents/Info.plist" <<PLIST
   <key>CFBundleExecutable</key><string>AgentTrail</string>
   <key>CFBundlePackageType</key><string>APPL</string>
   <key>CFBundleShortVersionString</key><string>0.1.0</string>
-  <key>CFBundleVersion</key><string>1</string>
+  <key>CFBundleVersion</key><string>${BUILD_NUMBER}</string>
+  <key>AgentTrailCommit</key><string>${COMMIT}</string>
+  <key>CFBundleIconFile</key><string>AppIcon</string>
   <key>LSMinimumSystemVersion</key><string>15.0</string>
   <key>LSApplicationCategoryType</key><string>public.app-category.developer-tools</string>
   <key>NSHighResolutionCapable</key><true/>

@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Agent Trail — app icon concepts</title>
+<style>
+  body { margin: 0; padding: 28px; background: #ececec; font: 13px/1.45 -apple-system, BlinkMacSystemFont, sans-serif; color: #1d1d1f; }
+  h1 { font-size: 18px; margin: 0 0 4px; }
+  .lead { color: #6e6e73; margin: 0 0 22px; max-width: 900px; }
+  .grid { display: grid; grid-template-columns: repeat(4, 280px); gap: 22px; }
+  .card { background: #fff; border-radius: 14px; padding: 18px; box-shadow: 0 6px 24px rgba(0,0,0,.08); }
+  .card h2 { font-size: 15px; margin: 12px 0 4px; }
+  .card p { margin: 0; color: #48484d; font-size: 12.5px; }
+  .big { width: 244px; height: 244px; display: block; filter: drop-shadow(0 10px 18px rgba(0,0,0,.25)); }
+  .sizes { display: flex; align-items: end; gap: 14px; margin-top: 14px; padding: 10px 12px; border-radius: 10px; }
+  .sizes.light { background: #f4f4f6; }
+  .sizes.dark { background: #1e1e20; margin-top: 8px; }
+  .sizes svg { filter: drop-shadow(0 2px 3px rgba(0,0,0,.3)); }
+  .sizes span { font-size: 10.5px; color: #8e8e93; margin-left: auto; }
+  .dock { margin-top: 26px; background: rgba(255,255,255,.55); border-radius: 22px; padding: 10px 16px; display: inline-flex; gap: 12px;
+          box-shadow: 0 8px 30px rgba(0,0,0,.15); backdrop-filter: blur(20px); }
+  .dock svg { width: 64px; height: 64px; filter: drop-shadow(0 4px 6px rgba(0,0,0,.25)); }
+  .dock .other { width: 64px; height: 64px; border-radius: 15px; }
+  .note { margin-top: 18px; color: #6e6e73; font-size: 12px; max-width: 900px; }
+</style>
+</head>
+<body>
+<h1>App icon concepts</h1>
+<p class="lead">Four directions, each shown large, at Dock size and at Finder/Spotlight size, on light and dark backgrounds. None of them use the official Copilot / Claude / Hermes marks: those are other companies' trademarks, and an app icon built from them would look like it belongs to one of them.</p>
+
+<svg width="0" height="0" style="position:absolute">
+  <defs>
+    <!-- macOS-style rounded square (approximation of the Big Sur+ squircle) -->
+    <clipPath id="sq" clipPathUnits="objectBoundingBox"><path d="M.5 0C.86 0 .97 0 .985.015 1 .03 1 .14 1 .5S1 .97.985.985C.97 1 .86 1 .5 1S.03 1 .015.985C0 .97 0 .86 0 .5S0 .03.015.015C.03 0 .14 0 .5 0Z"/></clipPath>
+    <linearGradient id="g-trail" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#e9eef7"/></linearGradient>
+    <linearGradient id="g-glass" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2b3a55"/><stop offset="1" stop-color="#121826"/></linearGradient>
+    <linearGradient id="g-glass-pane" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff" stop-opacity=".55"/><stop offset="1" stop-color="#ffffff" stop-opacity=".18"/></linearGradient>
+    <linearGradient id="g-path" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0a66d8"/><stop offset="1" stop-color="#3a2a9a"/></linearGradient>
+    <linearGradient id="g-ruler" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1c1c1f"/><stop offset="1" stop-color="#2c2c31"/></linearGradient>
+
+    <!-- 1. The trail: the app's own row motif -->
+    <symbol id="i-trail" viewBox="0 0 1024 1024">
+      <g clip-path="url(#sq)">
+        <rect width="1024" height="1024" fill="url(#g-trail)"/>
+        <rect x="236" y="150" width="14" height="724" rx="7" fill="#c9d4e6"/>
+        <g>
+          <rect x="196" y="176" width="94" height="44" rx="22" fill="#0a66d8"/>
+          <rect x="320" y="160" width="520" height="76" rx="24" fill="#dce8fb" stroke="#a9c5f2" stroke-width="6"/>
+          <rect x="350" y="186" width="300" height="24" rx="12" fill="#0b2a55"/>
+          <rect x="320" y="268" width="6" height="96" fill="#d97757" opacity=".8"/>
+          <rect x="346" y="276" width="440" height="20" rx="10" fill="#8e8e93"/>
+          <rect x="346" y="312" width="380" height="20" rx="10" fill="#b0b0b5"/>
+          <rect x="346" y="348" width="250" height="16" rx="8" fill="#c7c7cc"/>
+        </g>
+        <g>
+          <rect x="196" y="432" width="94" height="44" rx="22" fill="#0a66d8"/>
+          <rect x="320" y="416" width="460" height="76" rx="24" fill="#dce8fb" stroke="#a9c5f2" stroke-width="6"/>
+          <rect x="350" y="442" width="240" height="24" rx="12" fill="#0b2a55"/>
+          <rect x="320" y="524" width="6" height="96" fill="#8250df" opacity=".8"/>
+          <rect x="346" y="532" width="420" height="20" rx="10" fill="#8e8e93"/>
+          <rect x="346" y="568" width="460" height="20" rx="10" fill="#b0b0b5"/>
+          <rect x="346" y="604" width="200" height="16" rx="8" fill="#c7c7cc"/>
+        </g>
+        <g>
+          <rect x="196" y="688" width="94" height="44" rx="22" fill="#0a66d8"/>
+          <rect x="320" y="672" width="500" height="76" rx="24" fill="#dce8fb" stroke="#a9c5f2" stroke-width="6"/>
+          <rect x="350" y="698" width="330" height="24" rx="12" fill="#0b2a55"/>
+          <rect x="320" y="780" width="6" height="60" fill="#14a3a3" opacity=".8"/>
+          <rect x="346" y="788" width="400" height="20" rx="10" fill="#8e8e93"/>
+          <rect x="346" y="824" width="300" height="16" rx="8" fill="#b0b0b5"/>
+        </g>
+      </g>
+    </symbol>
+
+    <!-- 2. Single pane of glass: three agent-colored bubbles behind one glass pane -->
+    <symbol id="i-glass" viewBox="0 0 1024 1024">
+      <g clip-path="url(#sq)">
+        <rect width="1024" height="1024" fill="url(#g-glass)"/>
+        <g opacity=".95">
+          <path d="M210 250h300a70 70 0 0 1 70 70v150a70 70 0 0 1-70 70H330l-80 70v-70h-40a70 70 0 0 1-70-70V320a70 70 0 0 1 70-70Z" fill="#8250df"/>
+          <path d="M520 330h300a70 70 0 0 1 70 70v150a70 70 0 0 1-70 70h-40v70l-80-70H520a70 70 0 0 1-70-70V400a70 70 0 0 1 70-70Z" fill="#d97757"/>
+          <path d="M330 520h330a70 70 0 0 1 70 70v140a70 70 0 0 1-70 70H470l-80 70v-70h-60a70 70 0 0 1-70-70V590a70 70 0 0 1 70-70Z" fill="#14a3a3"/>
+        </g>
+        <rect x="170" y="190" width="684" height="684" rx="120" fill="url(#g-glass-pane)" stroke="#ffffff" stroke-opacity=".7" stroke-width="10"/>
+        <rect x="250" y="300" width="300" height="34" rx="17" fill="#ffffff" opacity=".95"/>
+        <rect x="250" y="370" width="420" height="24" rx="12" fill="#ffffff" opacity=".6"/>
+        <rect x="250" y="490" width="260" height="34" rx="17" fill="#ffffff" opacity=".95"/>
+        <rect x="250" y="560" width="480" height="24" rx="12" fill="#ffffff" opacity=".6"/>
+        <rect x="250" y="680" width="340" height="34" rx="17" fill="#ffffff" opacity=".95"/>
+        <rect x="250" y="750" width="380" height="24" rx="12" fill="#ffffff" opacity=".6"/>
+        <path d="M200 210 L520 210 L260 640 Z" fill="#ffffff" opacity=".08"/>
+      </g>
+    </symbol>
+
+    <!-- 3. Trail path: a winding path with waypoints (navigation / "trail") -->
+    <symbol id="i-path" viewBox="0 0 1024 1024">
+      <g clip-path="url(#sq)">
+        <rect width="1024" height="1024" fill="url(#g-path)"/>
+        <path d="M300 880 C 300 700, 720 720, 720 560 S 300 420, 320 300 S 640 170, 700 140" fill="none" stroke="#ffffff" stroke-opacity=".28" stroke-width="64" stroke-linecap="round"/>
+        <path d="M300 880 C 300 700, 720 720, 720 560 S 300 420, 320 300 S 640 170, 700 140" fill="none" stroke="#ffffff" stroke-width="16" stroke-linecap="round" stroke-dasharray="2 46"/>
+        <circle cx="300" cy="820" r="58" fill="#ffffff"/><circle cx="300" cy="820" r="26" fill="#d97757"/>
+        <circle cx="706" cy="590" r="58" fill="#ffffff"/><circle cx="706" cy="590" r="26" fill="#8250df"/>
+        <circle cx="330" cy="330" r="58" fill="#ffffff"/><circle cx="330" cy="330" r="26" fill="#14a3a3"/>
+        <path d="M690 112 l60 -6 l-22 58 Z" fill="#ffffff"/>
+      </g>
+    </symbol>
+
+    <!-- 4. The ruler: tick marks with one highlighted prompt (scan & jump) -->
+    <symbol id="i-ruler" viewBox="0 0 1024 1024">
+      <g clip-path="url(#sq)">
+        <rect width="1024" height="1024" fill="url(#g-ruler)"/>
+        <g fill="#ffffff">
+          <rect x="250" y="190" width="420" height="34" rx="17" opacity=".35"/>
+          <rect x="250" y="268" width="300" height="34" rx="17" opacity=".35"/>
+          <rect x="250" y="346" width="520" height="34" rx="17" opacity=".55"/>
+          <rect x="250" y="424" width="360" height="34" rx="17" opacity=".35"/>
+          <rect x="250" y="580" width="460" height="34" rx="17" opacity=".35"/>
+          <rect x="250" y="658" width="280" height="34" rx="17" opacity=".55"/>
+          <rect x="250" y="736" width="400" height="34" rx="17" opacity=".35"/>
+          <rect x="250" y="814" width="320" height="34" rx="17" opacity=".35"/>
+        </g>
+        <rect x="170" y="486" width="684" height="72" rx="36" fill="#0a66d8"/>
+        <rect x="214" y="508" width="380" height="28" rx="14" fill="#ffffff"/>
+        <rect x="806" y="150" width="14" height="724" rx="7" fill="#ffffff" opacity=".18"/>
+        <rect x="790" y="508" width="46" height="28" rx="10" fill="#f5b400"/>
+      </g>
+    </symbol>
+  </defs>
+</svg>
+
+<div class="grid" id="grid"></div>
+
+<div class="dock" id="dock"></div>
+<p class="note">Bottom: all four in a Dock next to neutral placeholder icons, at 64 px, to see which one stays recognizable.</p>
+
+<script>
+const concepts = [
+  ["i-trail", "1 · The trail", "The app's own row motif: blue prompt markers on a timeline, each followed by a short reply in an agent's color. Says exactly what the app does; light and friendly."],
+  ["i-glass", "2 · One pane of glass", "Three chat bubbles in the three agents' colors behind a single glass pane with a prompt list on it. Matches \"all agents in one place\"; bold and recognizable in the Dock."],
+  ["i-path", "3 · Trail path", "A winding dotted trail with waypoints in the agent colors. Plays on the name \"Agent Trail\" and navigation; the most abstract of the four."],
+  ["i-ruler", "4 · Scan & jump", "Dark, with a stack of prompt lines and one highlighted in blue, plus the minimap ruler. Focuses on fast navigation through long chats; minimal and \"pro tool\"-like."],
+];
+const svg = (id, size) => `<svg width="${size}" height="${size}" viewBox="0 0 1024 1024"><use href="#${id}"/></svg>`;
+document.getElementById("grid").innerHTML = concepts.map(([id, title, text]) => `
+  <div class="card">
+    <svg class="big" viewBox="0 0 1024 1024"><use href="#${id}"/></svg>
+    <h2>${title}</h2><p>${text}</p>
+    <div class="sizes light">${svg(id,64)}${svg(id,32)}${svg(id,16)}<span>64 · 32 · 16 px</span></div>
+    <div class="sizes dark">${svg(id,64)}${svg(id,32)}${svg(id,16)}<span>dark</span></div>
+  </div>`).join("");
+const placeholders = ["#3d8bfd", "#34c759", "#ff9f0a", "#8e8e93"];
+document.getElementById("dock").innerHTML =
+  `<div class="other" style="background:${placeholders[0]}"></div><div class="other" style="background:${placeholders[1]}"></div>` +
+  concepts.map(([id]) => `<svg viewBox="0 0 1024 1024"><use href="#${id}"/></svg>`).join("") +
+  `<div class="other" style="background:${placeholders[2]}"></div><div class="other" style="background:${placeholders[3]}"></div>`;
+</script>
+</body>
+</html>

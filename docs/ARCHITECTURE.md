@@ -21,17 +21,20 @@ Sources/AgentTrail/
     MarkdownView.swift            Block Markdown parser + renderer (tables, lists, code, quotes, headings)
     AgentLogo.swift               Official logos (SVG via NSImage) → AgentBadge
 Resources/logos/                  copilot.svg, claude.svg (Simple Icons), hermes.svg / hermes-dark.svg (Hermes repo)
+Resources/AppIcon.svg             App icon master artwork (rendered to AppIcon.icns at build time)
 scripts/
-  build-app.sh                    Release build → build/Agent Trail.app (Info.plist, logos, ad-hoc codesign); --install
-  deploy.sh                       build-app --install, quit running copies, relaunch, verify
+  build-app.sh                    Release build → build/Agent Trail.app (Info.plist, logos, icon, ad-hoc codesign); --install
+  make-icon.sh                    Renders Resources/AppIcon.svg → .icns (all sizes) via NSImage + iconutil
+  deploy.sh                       build-app --install, quit running copies, refresh icon cache, relaunch, verify
   check-parsers.sh                Headless parser summary against real data (scripts/parser-check/main.swift)
   screenshot.sh                   Capture the app window to a PNG
 design/
   mockup.html                     Approved UI mockup (clickable)
   hermes-projects.html            Preview used to decide how Hermes profiles become projects
+  app-icon.html                   The four app icon concepts (user chose #2, "one pane of glass")
 ```
 
-Bundle id: `com.florisvink.agenttrail`. Preferences (`UserDefaults`): `promptsOnly`, `previewLines`, `lastSessionID`.
+Bundle id: `com.florisvink.agenttrail`. `CFBundleVersion` = git commit count; Info.plist key `AgentTrailCommit` = short hash (`+dirty` if built with uncommitted changes), so a running build can be traced to a commit. Preferences (`UserDefaults`): `promptsOnly`, `previewLines`, `lastSessionID`.
 
 ## Data flow
 
@@ -90,6 +93,7 @@ Bundle id: `com.florisvink.agenttrail`. Preferences (`UserDefaults`): `promptsOn
 - Trail row: number + time gutter; **your prompt** in a light-blue rounded block with a small blue capsule marker (no "JIJ"/"You" text — user asked to remove it); the **agent's reply** below with the agent's logo and a thin line in the agent's color. Selected turn: light gray background + accent bar.
 - Modes: *Prompts only* (one line per prompt — a table of contents) and *With previews* (prompt ≤ 2 lines + response N lines, adjustable 1–12). Click a selected row or press space to expand.
 - Ruler/minimap on the right: one tick per prompt, hover peeks the prompt, click/drag jumps; yellow = filter hit, darker = long response; outline = visible range. The tooltip is drawn as an overlay on the trail container (inside the ruler it was hidden behind the AppKit-backed ScrollView).
+- App icon: "one pane of glass" — chat bubbles in the three agent colors behind one glass pane carrying the app's prompt-trail motif (blue markers + lines). Deliberately does not use the agents' official logos (third-party trademarks). Follows the macOS grid (824 px tile on a 1024 px canvas, own soft shadow). Edit `Resources/AppIcon.svg`; avoid SVG filters/`<use>` since NSImage's SVG renderer may not support them.
 - Official logos: Copilot monochrome (label color), Claude spark in #D97757, Hermes app icon (dark variant in dark mode).
 - Markdown: collapsed previews use inline Markdown with headings/quotes stripped and tables flattened to "a · b · c"; expanded responses use `MarkdownView` (block level). Expanded text is capped at 40k characters with a "Show everything" button.
 - Global search pre-fills the in-chat filter when the opened chat has matches.

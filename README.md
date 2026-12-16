@@ -50,7 +50,9 @@ The ruler on the right has one tick per prompt: hover to peek at a prompt, click
 
 - [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md): code map, data flow, each agent's storage format and parsing quirks, UI design decisions, performance notes, how to add another agent.
 - [`AGENTS.md`](AGENTS.md) (also loaded via `CLAUDE.md`): the workflow coding agents must follow in this repo, including always deploying and presenting a new build.
-- `design/`: the approved UI mockup (`mockup.html`) and the Hermes-projects preview (`hermes-projects.html`).
+- `design/`: the approved UI mockup (`mockup.html`), the Hermes-projects preview (`hermes-projects.html`) and the app icon concepts (`app-icon.html`).
+
+The app icon's master artwork is `Resources/AppIcon.svg`; `scripts/build-app.sh` renders it to `AppIcon.icns` on every build.
 
 ## Logos
 
