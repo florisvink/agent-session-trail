@@ -50,11 +50,16 @@ struct ContentView: View {
             .sorted { $0.count == $1.count ? $0.name < $1.name : $0.count > $1.count }
     }
 
-    /// Clients an agent's chats came from, most chats first; only worth a filter when there is more than one.
+    /// Agents with at least one chat on this Mac; agents that aren't installed or never used stay hidden.
+    private var agentsWithChats: [Agent] {
+        Agent.allCases.filter { agent in store.sessions.contains { $0.agent == agent } }
+    }
+
+    /// Clients an agent's chats came from, most chats first. Shown even when there is only one,
+    /// so it's always visible whether chats came from e.g. the CLI or the desktop app.
     private func sources(of agent: Agent) -> [(name: String, count: Int)] {
         let counts = Dictionary(grouping: store.sessions.filter { $0.agent == agent }.compactMap(\.source), by: { $0 })
             .mapValues(\.count)
-        guard counts.count > 1 else { return [] }
         return counts.map { ($0.key, $0.value) }.sorted { $0.count == $1.count ? $0.name < $1.name : $0.count > $1.count }
     }
 
@@ -65,7 +70,7 @@ struct ContentView: View {
                     Label("All agents", systemImage: "tray.full")
                         .badge(store.sessions.count)
                         .tag(SidebarItem.all)
-                    ForEach(Agent.allCases) { agent in
+                    ForEach(agentsWithChats) { agent in
                         Label {
                             Text(agent.displayName)
                         } icon: {

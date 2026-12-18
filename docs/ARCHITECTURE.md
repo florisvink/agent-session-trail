@@ -86,7 +86,7 @@ Bundle id: `com.florisvink.agenttrail`. `CFBundleVersion` = git commit count; In
 - SQLite (WAL). Opened read-only with a busy timeout; the `-wal` file is part of the cache stamp.
 - `sessions`: `title`/`display_name`, `cwd` (always the home folder in practice), `started_at`/`last_activity_at` (unix seconds). Rows with `parent_session_id` or `source = 'subagent'` are delegated sub-agents → skipped (none exist yet; if they appear, nest them under the parent chat rather than making them projects).
 - `messages`: roles `user`/`assistant`/`tool`; tool messages are ignored, `tool_calls` (JSON array) counted. Uses `active = 1 OR compacted = 1` and `_compressed_summary = 0` to show the full history without compaction summaries; falls back to a simpler query for older schemas without those columns (same for `sessions`).
-- User messages starting with `[IMPORTANT: Background process` are system notifications → skipped.
+- User messages starting with `[IMPORTANT:` that mention "background process" are system notifications → skipped (`[IMPORTANT: Background process … completed` and the batched `[IMPORTANT: 3 background process results arrived …`).
 - Each profile is the session's project (main db → no profile → folder-based, i.e. the home folder name). `~/.hermes/projects.db` exists but is unused by the user.
 - Session ids: `hermes:<profile|default>:<id>`.
 
@@ -96,8 +96,8 @@ Bundle id: `com.florisvink.agenttrail`. `CFBundleVersion` = git commit count; In
 
 ## UI design decisions (agreed with the user)
 
-- Three columns: sidebar (agents with counts; projects with agent logos and counts) → session list (search on top, newest first) → trail.
-- Source of a chat (Claude: Desktop/CLI, Copilot: App/CLI): a small tag on every session row and in the chat header (`SourceTag`; CLI tinted in the agent color, others gray), plus sub-filters under an agent in the sidebar (`SidebarItem.source`) — only when that agent has chats from more than one source. Approved in `design/claude-source.html`.
+- Three columns: sidebar (agents with counts — only agents that have chats on this Mac, so an agent that isn't installed doesn't appear; projects with agent logos and counts) → session list (search on top, newest first) → trail.
+- Source of a chat (Claude: Desktop/CLI, Copilot: App/CLI): a small tag on every session row and in the chat header (`SourceTag`; CLI tinted in the agent color, others gray), plus sub-filters under an agent in the sidebar (`SidebarItem.source`) — always, even when all of an agent's chats come from one source (user asked for this: on a Mac with only Claude CLI chats, "CLI" should still be listed). Approved in `design/claude-source.html`.
 - Trail row: number + time gutter; **your prompt** in a light-blue rounded block with a small blue capsule marker (no "JIJ"/"You" text — user asked to remove it); the **agent's reply** below with the agent's logo and a thin line in the agent's color. Selected turn: light gray background + accent bar.
 - Modes: *Prompts only* (one line per prompt — a table of contents) and *With previews* (prompt ≤ 2 lines + response N lines, adjustable 1–12). Click a selected row or press space to expand.
 - Ruler/minimap on the right: one tick per prompt, hover peeks the prompt, click/drag jumps; yellow = filter hit, darker = long response; outline = visible range. The tooltip is drawn as an overlay on the trail container (inside the ruler it was hidden behind the AppKit-backed ScrollView).

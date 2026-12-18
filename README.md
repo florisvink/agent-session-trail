@@ -12,7 +12,9 @@ A native macOS app that shows the chats of all your coding agents in one window,
 
 **Projects** are the chat's repo folder for Copilot and Claude (worktrees are grouped under their repo) and the profile for Hermes. Projects with the same name merge across agents (case-insensitive), so a Hermes `cloud-sync` profile and a `~/Documents/cloud-sync` repo form one project.
 
-**Source**: each Claude and Copilot chat shows a small tag for where it was started: Claude Code **Desktop** or **CLI**, Copilot **App** or **CLI**. When an agent has chats from more than one source, the sidebar lists them under the agent as filters.
+**Source**: each Claude and Copilot chat shows a small tag for where it was started: Claude Code **Desktop** or **CLI**, Copilot **App** or **CLI**. The sidebar lists the sources under each agent as filters.
+
+The sidebar only lists agents that have chats on this Mac; an agent that isn't installed doesn't appear.
 
 Files are never modified. Parsed sessions are cached by file modification time, so refreshing (⌘R, or switching back to the app) only re-reads changed chats.
 

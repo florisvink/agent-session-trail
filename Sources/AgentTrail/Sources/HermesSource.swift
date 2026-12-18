@@ -18,6 +18,12 @@ enum HermesSource {
         return out
     }
 
+    /// Hermes injects background-process results as user messages: "[IMPORTANT: Background process … completed"
+    /// or, batched, "[IMPORTANT: 3 background process results arrived …".
+    static func isProcessNotification(_ content: String) -> Bool {
+        content.hasPrefix("[IMPORTANT:") && content.prefix(120).range(of: "background process", options: .caseInsensitive) != nil
+    }
+
     static func parse(_ url: URL, profile: String?) -> [Session] {
         var db: OpaquePointer?
         guard sqlite3_open_v2(url.path, &db, SQLITE_OPEN_READONLY, nil) == SQLITE_OK, let db else { return [] }
@@ -59,7 +65,7 @@ enum HermesSource {
             let date = Date(timeIntervalSince1970: sqlite3_column_double(stmt, 4))
             if role == "user" {
                 // Hermes injects background-process notifications as user messages; they aren't the user's input.
-                if content.isEmpty || content.hasPrefix("[IMPORTANT: Background process") { return }
+                if content.isEmpty || isProcessNotification(content) { return }
                 s.turns.append(Turn(id: s.turns.count, prompt: content, date: date))
             } else {
                 if s.turns.isEmpty { s.turns.append(Turn(id: 0, prompt: "(session start)", date: date)) }
