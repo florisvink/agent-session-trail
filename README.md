@@ -29,6 +29,17 @@ Requires macOS 15+ and Xcode / Swift 6.
 
 During development `swift run` also works. The installed app is `~/Applications/Agent Trail.app`; drag it to the Dock once and it stays there across deploys.
 
+### Install via Homebrew (e.g. managed laptops that block downloaded apps)
+
+The repo doubles as a Homebrew tap; the formula builds the app from source on the machine itself (needs the Xcode Command Line Tools and git access to this private repo):
+
+```sh
+brew tap florisvink/agent-session-trail https://github.com/florisvink/agent-session-trail
+brew install --HEAD agent-trail
+agent-trail &                          # or: open "$(brew --prefix)/opt/agent-trail/Agent Trail.app"
+brew upgrade --fetch-HEAD agent-trail  # update to the latest commit
+```
+
 ## Keyboard
 
 | Key | Action |

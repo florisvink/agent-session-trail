@@ -6,8 +6,10 @@ cd "$(dirname "$0")/.."
 APP_NAME="Agent Trail"
 BUNDLE="build/${APP_NAME}.app"
 
-swift build -c release --product AgentTrail
-BIN="$(swift build -c release --show-bin-path)/AgentTrail"
+# SWIFT_BUILD_FLAGS lets the Homebrew formula pass --disable-sandbox (brew already sandboxes builds).
+read -r -a EXTRA_FLAGS <<< "${SWIFT_BUILD_FLAGS:-}"
+swift build -c release --product AgentTrail ${EXTRA_FLAGS[@]+"${EXTRA_FLAGS[@]}"}
+BIN="$(swift build -c release --show-bin-path ${EXTRA_FLAGS[@]+"${EXTRA_FLAGS[@]}"})/AgentTrail"
 
 rm -rf "$BUNDLE"
 mkdir -p "$BUNDLE/Contents/MacOS" "$BUNDLE/Contents/Resources"

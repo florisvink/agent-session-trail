@@ -23,11 +23,15 @@ Sources/AgentTrail/
 Resources/logos/                  copilot.svg, claude.svg (Simple Icons), hermes.svg / hermes-dark.svg (Hermes repo)
 Resources/AppIcon.svg             App icon master artwork (rendered to AppIcon.icns at build time)
 scripts/
-  build-app.sh                    Release build → build/Agent Trail.app (Info.plist, logos, icon, ad-hoc codesign); --install
+  build-app.sh                    Release build → build/Agent Trail.app (Info.plist, logos, icon, ad-hoc codesign); --install;
+                                  extra `swift build` flags via SWIFT_BUILD_FLAGS (brew passes --disable-sandbox)
   make-icon.sh                    Renders Resources/AppIcon.svg → .icns (all sizes) via NSImage + iconutil
   deploy.sh                       build-app --install, quit running copies, refresh icon cache, relaunch, verify
   check-parsers.sh                Headless parser summary against real data (scripts/parser-check/main.swift)
   screenshot.sh                   Capture the app window to a PNG
+Formula/agent-trail.rb            Homebrew formula (HEAD-only; the repo is its own tap). For managed Macs that ignore
+                                  unsigned downloaded apps: brew builds from source locally, so no quarantine flag.
+                                  Installs the .app in the keg plus a `agent-trail` launcher that execs the binary.
 design/
   mockup.html                     Approved UI mockup (clickable)
   hermes-projects.html            Preview used to decide how Hermes profiles become projects
